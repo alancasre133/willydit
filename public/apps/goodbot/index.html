@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GOOD BOT! | Fight. Craft. Build.</title>
+    <meta name="description" content="GOOD BOT! is a first-person survival and building game. You're Unit 0, the last robot still running: punch, craft, build a base, tame robot animals and take down four giant guardians. Coming to Android and Steam.">
+    <link rel="canonical" href="https://willydit.vercel.app/apps/goodbot/">
+    <meta name="theme-color" content="#74c8ec">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://willydit.vercel.app/apps/goodbot/">
+    <meta property="og:title" content="GOOD BOT! | Fight. Craft. Build.">
+    <meta property="og:description" content="You're Unit 0, the last robot still running. Punch, craft, build, tame a robot pack and take down four giant guardians.">
+    <meta property="og:image" content="https://willydit.vercel.app/apps/goodbot/img/og.jpg">
+    <meta property="og:image:width" content="1024">
+    <meta property="og:image:height" content="500">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/png" href="/apps/goodbot/img/icon_192.png">
+    <link rel="apple-touch-icon" href="/apps/goodbot/img/apple_touch_icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Lilita+One&display=swap" rel="stylesheet">
+    <script>
+        (function () {
+            var saved = null;
+            try { saved = localStorage.getItem('goodbot-lang'); } catch (e) {}
+            var lang = saved || ((navigator.language || 'en').toLowerCase().indexOf('es') === 0 ? 'es' : 'en');
+            document.documentElement.setAttribute('data-lang', lang);
+            document.documentElement.setAttribute('lang', lang === 'es' ? 'es-419' : 'en');
+        })();
+    </script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "VideoGame",
+        "name": "GOOD BOT!",
+        "url": "https://willydit.vercel.app/apps/goodbot/",
+        "image": "https://willydit.vercel.app/apps/goodbot/img/og.jpg",
+        "description": "A first-person survival and building game about Unit 0, the last robot still running, in a world of robot animals.",
+        "genre": ["Survival", "Crafting", "Adventure"],
+        "gamePlatform": ["Android", "PC"],
+        "inLanguage": ["en", "es-419"],
+        "publisher": { "@type": "Organization", "name": "Willydit", "url": "https://willydit.vercel.app/" }
+    }
+    </script>
+    <style>
+        :root {
+            --ink: #1d1733;
+            --sky: #74c8ec;
+            --sky-pale: #dff4ff;
+            --grass: #7fcf1f;
+            --gold: #f7cd46;
+            --gold-deep: #e9a517;
+            --orange: #ff9a1f;
+            --pink: #ff5fa8;
+            --purple: #7b3fe4;
+            --card: #fffdf6;
+            --muted: #4c4566;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            font-family: 'Fredoka', 'Segoe UI', Arial, sans-serif;
+            font-size: 18px;
+            line-height: 1.55;
+            color: var(--ink);
+            background: linear-gradient(180deg, #bfe9ff 0%, #e9f8ff 38%, #f2fbe4 100%);
+        }
+        html[data-lang="en"] .es, html[data-lang="es"] .en { display: none !important; }
+        img { max-width: 100%; height: auto; display: block; }
+        a { color: var(--purple); }
+        h1, h2, h3 { font-family: 'Lilita One', 'Fredoka', sans-serif; font-weight: 400; letter-spacing: .5px; margin: 0; }
+
+        /* language switch */
+        .lang-switch {
+            position: fixed; top: 14px; right: 14px; z-index: 20;
+            display: flex; background: #fff; border: 3px solid var(--ink); border-radius: 999px;
+            box-shadow: 0 4px 0 var(--ink); overflow: hidden;
+        }
+        .lang-switch button {
+            font: 600 15px 'Fredoka', sans-serif; color: var(--ink); background: transparent;
+            border: 0; padding: 6px 14px; cursor: pointer;
+        }
+        html[data-lang="en"] .lang-switch [data-set="en"],
+        html[data-lang="es"] .lang-switch [data-set="es"] { background: var(--gold); }
+
+        /* hero */
+        .hero {
+            position: relative; min-height: 92vh; padding: 9vh 20px 140px;
+            display: flex; flex-direction: column; align-items: center; text-align: center;
+            background: url('/apps/goodbot/img/hero.jpg') center 58% / cover no-repeat;
+        }
+        .hero::after {
+            content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 160px;
+            background: linear-gradient(180deg, rgba(233, 248, 255, 0) 0%, #e9f8ff 100%);
+            pointer-events: none;
+        }
+        .hero > * { position: relative; z-index: 1; }
+        .logo { width: min(640px, 86vw); filter: drop-shadow(0 6px 0 rgba(29, 23, 51, .35)); }
+        .tagline {
+            margin-top: 6px; font-family: 'Lilita One', sans-serif; font-size: clamp(26px, 4.2vw, 44px);
+            color: #fff; letter-spacing: 1px;
+            text-shadow: 3px 0 var(--ink), -3px 0 var(--ink), 0 3px var(--ink), 0 -3px var(--ink),
+                2px 2px var(--ink), -2px 2px var(--ink), 2px -2px var(--ink), -2px -2px var(--ink), 0 6px 0 var(--ink);
+        }
+        .lead {
+            max-width: 640px; margin: 22px auto 0; padding: 18px 22px; background: rgba(255, 253, 246, .94);
+            border: 3px solid var(--ink); border-radius: 22px; box-shadow: 0 6px 0 var(--ink);
+            font-size: 19px; font-weight: 500;
+        }
+        .chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 18px; }
+        .chip {
+            display: inline-flex; align-items: center; gap: 8px; background: #fff; border: 3px solid var(--ink);
+            border-radius: 999px; padding: 5px 14px; font-weight: 600; font-size: 16px; box-shadow: 0 4px 0 var(--ink);
+        }
+        .dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); }
+        .dot.green { background: #3ddc84; }
+        .dot.blue { background: #66c0f4; }
+        .actions { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 22px; }
+        .btn {
+            display: inline-flex; align-items: center; gap: 10px; font-family: 'Lilita One', sans-serif;
+            font-size: 22px; letter-spacing: .5px; color: #fff; text-decoration: none;
+            padding: 12px 26px; border: 3px solid var(--ink); border-radius: 999px; background: var(--orange);
+            box-shadow: 0 6px 0 var(--ink); text-shadow: 0 2px 0 rgba(29, 23, 51, .35);
+            transition: transform .08s, box-shadow .08s;
+        }
+        .btn:hover { filter: brightness(1.06); }
+        .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
+        .btn.alt { background: var(--purple); }
+
+        /* sections */
+        main { max-width: 1100px; margin: 0 auto; padding: 0 18px 40px; }
+        section { margin: 0 0 64px; scroll-margin-top: 20px; }
+        .section-title {
+            text-align: center; font-size: clamp(30px, 4.4vw, 46px); color: var(--gold); margin-bottom: 22px;
+            text-shadow: 3px 0 var(--ink), -3px 0 var(--ink), 0 3px var(--ink), 0 -3px var(--ink),
+                2px 2px var(--ink), -2px 2px var(--ink), 2px -2px var(--ink), -2px -2px var(--ink), 0 6px 0 var(--ink);
+        }
+        .card {
+            background: var(--card); border: 3px solid var(--ink); border-radius: 24px;
+            box-shadow: 0 8px 0 var(--ink); overflow: hidden;
+        }
+
+        /* trailer */
+        .video-frame { position: relative; aspect-ratio: 16 / 9; background: #000; }
+        .video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+        .facade { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; cursor: pointer; background: #000; }
+        .facade img { width: 100%; height: 100%; object-fit: cover; }
+        .play {
+            position: absolute; left: 50%; top: 50%; width: 104px; height: 104px; transform: translate(-50%, -50%);
+            border-radius: 50%; background: var(--orange); border: 4px solid var(--ink); box-shadow: 0 7px 0 var(--ink);
+            transition: transform .12s;
+        }
+        .play::after {
+            content: ''; position: absolute; left: 39px; top: 27px;
+            border-style: solid; border-width: 23px 0 23px 36px; border-color: transparent transparent transparent #fff;
+        }
+        .facade:hover .play { transform: translate(-50%, -50%) scale(1.07); }
+        .video-note { text-align: center; color: var(--muted); font-size: 15px; margin-top: 12px; }
+
+        /* about */
+        .about { padding: 30px 34px; max-width: 820px; margin: 0 auto; }
+        .about h2 { font-size: clamp(26px, 3.4vw, 36px); margin-bottom: 12px; }
+        .about p { margin: 0 0 12px; font-size: 19px; }
+
+        /* features */
+        .features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px; }
+        .feature img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 3px solid var(--ink); }
+        .feature .body { padding: 20px 24px 22px; }
+        .feature h3 { font-size: 30px; margin-bottom: 8px; }
+        .feature ul { margin: 0; padding-left: 22px; }
+        .feature li { margin-bottom: 6px; }
+        .feature li::marker { color: var(--orange); }
+        .guardian { font-family: 'Lilita One', sans-serif; letter-spacing: .5px; }
+
+        /* play your way */
+        .way { padding: 28px 32px; }
+        .way ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 28px; }
+        .way li { padding-left: 34px; position: relative; }
+        .way li::before {
+            content: ''; position: absolute; left: 0; top: 6px; width: 20px; height: 20px; border-radius: 6px;
+            background: var(--grass); border: 3px solid var(--ink);
+        }
+
+        /* gallery */
+        .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+        .gallery a { display: block; border: 3px solid var(--ink); border-radius: 18px; overflow: hidden; box-shadow: 0 6px 0 var(--ink); transition: transform .12s; }
+        .gallery a:hover { transform: translateY(-3px); }
+        .gallery img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+        dialog.lightbox { padding: 0; border: 4px solid var(--ink); border-radius: 18px; max-width: 94vw; background: #000; }
+        dialog.lightbox::backdrop { background: rgba(29, 23, 51, .8); }
+        dialog.lightbox img { max-height: 86vh; width: auto; }
+
+        /* videos */
+        .videos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+        .video-card { text-decoration: none; color: var(--ink); display: flex; flex-direction: column; transition: transform .12s; }
+        .video-card:hover { transform: translateY(-3px); }
+        .video-card .thumb { position: relative; }
+        .video-card .thumb img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 3px solid var(--ink); }
+        .video-card .len {
+            position: absolute; right: 8px; bottom: 8px; background: rgba(29, 23, 51, .88); color: #fff;
+            font-size: 13px; font-weight: 600; padding: 1px 7px; border-radius: 6px;
+        }
+        .video-card .name { padding: 12px 14px 14px; font-weight: 600; font-size: 16px; line-height: 1.3; }
+
+        /* platforms */
+        .platforms { display: grid; grid-template-columns: repeat(2, 1fr); gap: 26px; }
+        .platform { padding: 24px 26px; display: flex; gap: 18px; align-items: flex-start; }
+        .platform .badge {
+            flex: none; width: 58px; height: 58px; border-radius: 16px; border: 3px solid var(--ink);
+            display: flex; align-items: center; justify-content: center; font-family: 'Lilita One', sans-serif; font-size: 22px; color: #fff;
+        }
+        .platform h3 { font-size: 26px; margin-bottom: 4px; }
+        .platform p { margin: 0; color: var(--muted); }
+
+        footer { text-align: center; padding: 10px 18px 46px; color: var(--muted); font-size: 16px; }
+        footer .links { display: flex; flex-wrap: wrap; gap: 8px 22px; justify-content: center; margin: 10px 0 14px; }
+        footer a { font-weight: 600; }
+
+        @media (max-width: 860px) {
+            .features, .gallery, .platforms { grid-template-columns: 1fr; }
+            .videos { grid-template-columns: repeat(2, 1fr); }
+            .way ul { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 520px) {
+            body { font-size: 17px; }
+            .hero { padding-top: 70px; min-height: 0; }
+            .videos { grid-template-columns: 1fr; }
+            .about, .way { padding: 22px 20px; }
+            .play { width: 84px; height: 84px; }
+            .play::after { left: 31px; top: 21px; border-width: 19px 0 19px 30px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="lang-switch" role="group" aria-label="Language / Idioma">
+        <button type="button" data-set="en">EN</button>
+        <button type="button" data-set="es">ES</button>
+    </div>
+
+    <header class="hero">
+        <h1><img class="logo" src="/apps/goodbot/img/logo.png" alt="GOOD BOT!" width="1000" height="242"></h1>
+        <div class="tagline"><span class="en">Fight. Craft. Build.</span><span class="es">Pelea. Fabrica. Construye.</span></div>
+        <p class="lead">
+            <span class="en">You're Unit 0, the only robot of your series still running. Punch trees, build a base and tame robot dogs, then gear up for four giant guardians. The last one, WARDEN-101, is waiting in the eye of the storm.</span>
+            <span class="es">Eres la Unidad 0, el único robot de tu serie que sigue funcionando. Golpea árboles, construye una base y domestica perros robot. Luego prepárate para cuatro guardianes gigantes: el último, WARDEN-101, te espera en el ojo de la tormenta.</span>
+        </p>
+        <div class="chips">
+            <span class="chip"><span class="dot green"></span><span class="en">Android: in testing now</span><span class="es">Android: en prueba ahora</span></span>
+            <span class="chip"><span class="dot blue"></span><span class="en">Coming to Steam (Windows)</span><span class="es">Próximamente en Steam (Windows)</span></span>
+        </div>
+        <div class="actions">
+            <a class="btn" href="#trailer">&#9654; <span class="en">Watch the trailer</span><span class="es">Ver el tráiler</span></a>
+            <a class="btn alt" href="#stories"><span class="en">Watch the stories</span><span class="es">Ver las historias</span></a>
+        </div>
+    </header>
+
+    <main>
+        <section id="trailer">
+            <h2 class="section-title"><span class="en">The trailer</span><span class="es">El tráiler</span></h2>
+            <div class="card video-frame">
+                <button type="button" class="facade" data-yt="RbttD8OtrkI" aria-label="Play the GOOD BOT! trailer">
+                    <img src="/apps/goodbot/img/trailer_poster.jpg" alt="IRONPAW, a giant cyborg bear, charging through the dust" width="1280" height="720">
+                    <span class="play"></span>
+                </button>
+            </div>
+            <p class="video-note">
+                <span class="en">A 30-second look at the game. The video loads from YouTube when you press play.</span>
+                <span class="es">Un vistazo de 30 segundos al juego. El video se carga desde YouTube cuando le das play.</span>
+            </p>
+        </section>
+
+        <section>
+            <div class="card about">
+                <div class="en">
+                    <h2>Unit 0 is the only robot of its series still running.</h2>
+                    <p>The world it was built to look after has gone wild, and something enormous is waiting in the eye of the storm.</p>
+                    <p>Start with nothing but your fists. Punch trees and junk for wood and scrap, craft tools and weapons, build a base wall by wall and tame a pack of robot dogs. Then go after the four giant guardians who rule this broken world.</p>
+                </div>
+                <div class="es">
+                    <h2>La Unidad 0 es el único robot de su serie que sigue funcionando.</h2>
+                    <p>El mundo que debía cuidar se volvió salvaje, y algo enorme espera en el ojo de la tormenta.</p>
+                    <p>Empieza solo con tus puños. Golpea árboles y chatarra para conseguir madera y piezas, fabrica herramientas y armas, levanta tu base muro por muro y domestica una manada de perros robot. Después, ve por los cuatro guardianes gigantes que dominan este mundo roto.</p>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title"><span class="en">What you do</span><span class="es">Qué haces</span></h2>
+            <div class="features">
+                <article class="card feature">
+                    <img src="/apps/goodbot/img/shot_craft_items.jpg" alt="Crafted items: a Frying Pan, an Ion Blaster and a Robot Cake" width="1280" height="720" loading="lazy">
+                    <div class="body en">
+                        <h3>Punch. Craft. Build.</h3>
+                        <ul>
+                            <li>Punch trees, rocks and scrap piles for wood, scrap and stone.</li>
+                            <li>Craft 50+ items: weapons from a Frying Pan to an Ion Blaster, armor, healing, tools and backpacks.</li>
+                            <li>Build walls, doors, floors and roofs, and ring your base with spike fences before the night raids come.</li>
+                            <li>Changed your mind? The Scrap Hammer takes any building apart and gives everything back.</li>
+                        </ul>
+                    </div>
+                    <div class="body es">
+                        <h3>Golpea. Fabrica. Construye.</h3>
+                        <ul>
+                            <li>Golpea árboles, rocas y montones de chatarra para conseguir madera, chatarra y piedra.</li>
+                            <li>Fabrica más de 50 objetos: armas que van de una sartén a un Bláster Iónico, armaduras, curación, herramientas y mochilas.</li>
+                            <li>Construye muros, puertas, pisos y techos, y rodea tu base con cercas de púas antes de que lleguen las incursiones nocturnas.</li>
+                            <li>¿Cambiaste de idea? El Martillo de Chatarra desarma cualquier edificio y te devuelve todo.</li>
+                        </ul>
+                    </div>
+                </article>
+                <article class="card feature">
+                    <img src="/apps/goodbot/img/shot_tame_a_robot_pack.jpg" alt="A robot pack: a robot ape and two robot dogs" width="1280" height="720" loading="lazy">
+                    <div class="body en">
+                        <h3>Tame a pack</h3>
+                        <ul>
+                            <li>Offer scrap to a robot dog and it's yours: it follows you, fights for you and dances when the boombox plays.</li>
+                            <li>Ride a Cliff Ram, or let a Barrow Mule gather materials for you while you explore.</li>
+                            <li>Climb the rope ladder of a Walking Fortress and ride along on its deck.</li>
+                            <li>Allies who fall don't come back. Look after them.</li>
+                        </ul>
+                    </div>
+                    <div class="body es">
+                        <h3>Arma tu manada</h3>
+                        <ul>
+                            <li>Ofrécele chatarra a un perro robot y será tuyo: te sigue, pelea a tu lado y baila cuando suena la radiograbadora.</li>
+                            <li>Monta un Carnero de Risco, o deja que una Mula Carretilla junte materiales por ti mientras exploras.</li>
+                            <li>Sube por la escalera de cuerda de una Fortaleza Andante y viaja en su cubierta.</li>
+                            <li>Los aliados que caen no vuelven. Cuídalos.</li>
+                        </ul>
+                    </div>
+                </article>
+                <article class="card feature">
+                    <img src="/apps/goodbot/img/shot_face_giant_guardians.jpg" alt="Three of the four guardians: IRONPAW, WARDEN-101 and the Rust Colossus" width="1280" height="720" loading="lazy">
+                    <div class="body en">
+                        <h3>Four guardians</h3>
+                        <ul>
+                            <li><span class="guardian">IRONPAW</span>, a huge cyborg bear that swipes, stampedes and breathes electricity.</li>
+                            <li><span class="guardian">THE LATTICE MOTHER</span>, who wakes only at night, deep in the Crystal Grove.</li>
+                            <li><span class="guardian">THE RUST COLOSSUS</span>, who wades through the lava of the Volcanic Forge.</li>
+                            <li>Beat all three to craft the Storm Breaker, crack open the storm and face <span class="guardian">WARDEN-101</span>: three phases of tentacle slams, eye lasers and homing rockets.</li>
+                        </ul>
+                    </div>
+                    <div class="body es">
+                        <h3>Cuatro guardianes</h3>
+                        <ul>
+                            <li><span class="guardian">IRONPAW</span>, un enorme oso cyborg que da zarpazos, embiste en estampida y escupe electricidad.</li>
+                            <li><span class="guardian">LA MADRE RETÍCULA</span>, que solo despierta de noche, en lo profundo del Bosque de Cristal.</li>
+                            <li><span class="guardian">EL COLOSO OXIDADO</span>, que camina entre la lava de la Forja Volcánica.</li>
+                            <li>Vence a los tres para fabricar el Rompetormentas, abre la tormenta y enfrenta a <span class="guardian">WARDEN-101</span>: tres fases de golpes de tentáculo, láseres desde su ojo y cohetes que te persiguen.</li>
+                        </ul>
+                    </div>
+                </article>
+                <article class="card feature">
+                    <img src="/apps/goodbot/img/shot_explore_lands.jpg" alt="Unit 0 in a fur coat, with the Solar Fields, the Frost Shelf and the Volcanic Forge" width="1280" height="720" loading="lazy">
+                    <div class="body en">
+                        <h3>A world worth getting lost in</h3>
+                        <ul>
+                            <li>More than ten lands, from the Dune Desert and the Server Forest to the Frost Shelf, the Sky Islands and the Clockwork Orchard.</li>
+                            <li>About 25 kinds of robot wildlife, from Junk Crabs to Forklift Rhinos and Plow Yetis.</li>
+                            <li>Day and night, with night raids that get tougher every time you beat a guardian.</li>
+                            <li>Secrets to uncover, a journal to fill, and a Selfie Cam for every land.</li>
+                        </ul>
+                    </div>
+                    <div class="body es">
+                        <h3>Un mundo para perderse</h3>
+                        <ul>
+                            <li>Más de diez tierras, del Desierto de Dunas y el Bosque de Servidores a la Meseta Helada, las Islas del Cielo y el Huerto Mecánico.</li>
+                            <li>Unas 25 especies de fauna robot, desde Cangrejos Chatarreros hasta Rinocerontes Montacargas y Yetis Quitanieves.</li>
+                            <li>Día y noche, con incursiones nocturnas que se ponen más duras cada vez que vences a un guardián.</li>
+                            <li>Secretos por descubrir, un diario por llenar y una Cámara Selfie para cada tierra.</li>
+                        </ul>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title"><span class="en">Play your way</span><span class="es">Juega a tu manera</span></h2>
+            <div class="card way">
+                <ul class="en">
+                    <li>Five art styles in Settings: Bright &amp; Sunny, HD Realistic, Pastel Toybox, Golden Hour and Vivid Pop.</li>
+                    <li>First person, with touch controls on Android.</li>
+                    <li>On PC: keyboard and mouse or a gamepad, with rebindable keys.</li>
+                    <li>Up to five worlds, each with its own name.</li>
+                    <li>In English and Latin American Spanish.</li>
+                    <li>An original soundtrack, with day and night music for every land and a theme for every guardian.</li>
+                    <li>No ads and no account, and the game collects no data.</li>
+                    <li>Made by one developer.</li>
+                </ul>
+                <ul class="es">
+                    <li>Cinco estilos visuales en Ajustes: Brillante y soleado, HD realista, Juguetes pastel, Hora dorada y Pop intenso.</li>
+                    <li>En primera persona, con controles táctiles en Android.</li>
+                    <li>En PC: teclado y mouse o control, con teclas reasignables.</li>
+                    <li>Hasta cinco mundos, cada uno con su propio nombre.</li>
+                    <li>En inglés y en español latinoamericano.</li>
+                    <li>Banda sonora original, con música de día y de noche para cada tierra y un tema para cada guardián.</li>
+                    <li>Sin anuncios ni cuenta, y el juego no recopila datos.</li>
+                    <li>Hecho por un solo desarrollador.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title"><span class="en">Screenshots</span><span class="es">Capturas</span></h2>
+            <div class="gallery">
+                <a href="/apps/goodbot/img/shot_collect_craft_build.jpg"><img src="/apps/goodbot/img/shot_collect_craft_build.jpg" alt="Collect, craft, build: the valley and the storm on the horizon" width="1280" height="720" loading="lazy"></a>
+                <a href="/apps/goodbot/img/shot_meet_wild_machines.jpg"><img src="/apps/goodbot/img/shot_meet_wild_machines.jpg" alt="A Walking Fortress and other wild machines" width="1280" height="720" loading="lazy"></a>
+                <a href="/apps/goodbot/img/shot_build_your_base.jpg"><img src="/apps/goodbot/img/shot_build_your_base.jpg" alt="Unit 0 next to a wooden base" width="1280" height="720" loading="lazy"></a>
+                <a href="/apps/goodbot/img/shot_pick_your_look.jpg"><img src="/apps/goodbot/img/shot_pick_your_look.jpg" alt="The same field in the five art styles" width="1280" height="720" loading="lazy"></a>
+            </div>
+        </section>
+
+        <section id="stories">
+            <h2 class="section-title"><span class="en">Animated stories</span><span class="es">Historias animadas</span></h2>
+            <div class="videos">
+                <a class="card video-card" href="https://www.youtube.com/watch?v=GGVrQxUStiw" target="_blank" rel="noopener">
+                    <span class="thumb"><img src="/apps/goodbot/img/video_every_clock.jpg" alt="" width="640" height="360" loading="lazy"><span class="len">4:12</span></span>
+                    <span class="name">Every Clock in This World Stopped at 4:12</span>
+                </a>
+                <a class="card video-card" href="https://www.youtube.com/watch?v=JCjwSU8_I2Y" target="_blank" rel="noopener">
+                    <span class="thumb"><img src="/apps/goodbot/img/video_attempt_14.jpg" alt="" width="640" height="360" loading="lazy"><span class="len">0:43</span></span>
+                    <span class="name">Attempt 14: Fall Apart. Get Back Up.</span>
+                </a>
+                <a class="card video-card" href="https://www.youtube.com/watch?v=1CoYNlCMgx4" target="_blank" rel="noopener">
+                    <span class="thumb"><img src="/apps/goodbot/img/video_something_takes_care.jpg" alt="" width="640" height="360" loading="lazy"><span class="len">0:49</span></span>
+                    <span class="name">Something Takes Care of Us</span>
+                </a>
+                <a class="card video-card" href="https://www.youtube.com/watch?v=PLVAT8oy-5I" target="_blank" rel="noopener">
+                    <span class="thumb"><img src="/apps/goodbot/img/video_oops.jpg" alt="" width="640" height="360" loading="lazy"><span class="len">0:48</span></span>
+                    <span class="name">Oops. One Boop on the Wrong Nose</span>
+                </a>
+            </div>
+            <p class="video-note">
+                <span class="en">Short films made inside the game. They open on YouTube.</span>
+                <span class="es">Cortos hechos dentro del juego, con textos en inglés. Se abren en YouTube.</span>
+            </p>
+        </section>
+
+        <section>
+            <h2 class="section-title"><span class="en">Where to play</span><span class="es">Dónde jugar</span></h2>
+            <div class="platforms">
+                <div class="card platform">
+                    <span class="badge" style="background:#3ddc84">&#9654;</span>
+                    <div>
+                        <h3>Google Play (Android)</h3>
+                        <p class="en">In closed testing now. The public release is coming soon.</p>
+                        <p class="es">En prueba cerrada ahora. El lanzamiento público viene pronto.</p>
+                    </div>
+                </div>
+                <div class="card platform">
+                    <span class="badge" style="background:#1b2838">S</span>
+                    <div>
+                        <h3>Steam (Windows)</h3>
+                        <p class="en">Coming to Steam.</p>
+                        <p class="es">Próximamente en Steam.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="en">Questions or ideas? Write to <a href="mailto:alancasre133@gmail.com">alancasre133@gmail.com</a></div>
+        <div class="es">¿Preguntas o ideas? Escríbenos a <a href="mailto:alancasre133@gmail.com">alancasre133@gmail.com</a></div>
+        <div class="links">
+            <a href="/apps/goodbot/android/privacypolicy.html"><span class="en">Privacy Policy (Android)</span><span class="es">Política de privacidad (Android)</span></a>
+            <a href="https://willydit.vercel.app/"><span class="en">More from Willydit</span><span class="es">Más de Willydit</span></a>
+        </div>
+        <div>&copy; 2026 Willydit. All rights reserved.</div>
+    </footer>
+
+    <dialog class="lightbox" id="lightbox" aria-label="Screenshot">
+        <img src="" alt="">
+    </dialog>
+
+    <script>
+        (function () {
+            var root = document.documentElement;
+            document.querySelectorAll('.lang-switch button').forEach(function (b) {
+                b.addEventListener('click', function () {
+                    var lang = b.getAttribute('data-set');
+                    root.setAttribute('data-lang', lang);
+                    root.setAttribute('lang', lang === 'es' ? 'es-419' : 'en');
+                    try { localStorage.setItem('goodbot-lang', lang); } catch (e) {}
+                });
+            });
+
+            var facade = document.querySelector('.facade');
+            if (facade) {
+                facade.addEventListener('click', function () {
+                    var f = document.createElement('iframe');
+                    f.src = 'https://www.youtube-nocookie.com/embed/' + facade.getAttribute('data-yt') + '?autoplay=1&rel=0';
+                    f.title = 'GOOD BOT! trailer';
+                    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+                    f.allowFullscreen = true;
+                    facade.replaceWith(f);
+                });
+            }
+
+            var box = document.getElementById('lightbox');
+            if (box && typeof box.showModal === 'function') {
+                var big = box.querySelector('img');
+                document.querySelectorAll('.gallery a').forEach(function (a) {
+                    a.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        var img = a.querySelector('img');
+                        big.src = a.getAttribute('href');
+                        big.alt = img ? img.alt : '';
+                        box.showModal();
+                    });
+                });
+                box.addEventListener('click', function () { box.close(); });
+            }
+        })();
+    </script>
+</body>
+</html>
